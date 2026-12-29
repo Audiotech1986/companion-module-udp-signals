@@ -1,41 +1,86 @@
 import type ModuleInstance from './main.js'
 
 export type FeedbacksSchema = {
-	sample_feedback: {
-		type: 'boolean'
+	udp_signal: {
+		type: 'advanced'
 		options: {
-			num: number
+			message1: string
+			text1: string
+			bgcolor1: number
+			color1: number
+			message2: string
+			text2: string
+			bgcolor2: number
+			color2: number
 		}
 	}
 }
 
 export function UpdateFeedbacks(self: ModuleInstance): void {
 	self.setFeedbackDefinitions({
-		sample_feedback: {
-			name: 'Example Feedback',
-			type: 'boolean',
-			defaultStyle: {
-				bgcolor: 0xff0000,
-				color: 0x000000,
-			},
+		udp_signal: {
+			type: 'advanced',
+			name: 'UDP Signal - Two States',
+			description: 'Changes button appearance when either configured UDP message is received.',
+			affectedProperties: ['text', 'bgcolor', 'color'],
+
 			options: [
 				{
-					id: 'num',
-					type: 'number',
-					label: 'Test',
-					default: 5,
-					min: 0,
-					max: 10,
-					clampValues: true, // If value is outside the min/max, clamp it to the min/max instead of rejecting the input
+					type: 'textinput',
+					id: 'message1',
+					label: 'Stage 1 - Incoming UDP Message',
+					default: 'UDPLED1_ON',
+				},
+				{
+					type: 'textinput',
+					id: 'text1',
+					label: 'Stage 1 - Button Text',
+					default: 'ON',
+				},
+				{
+					type: 'colorpicker',
+					id: 'bgcolor1',
+					label: 'Stage 1 - Background Colour',
+					default: 0x00aa00,
+				},
+				{
+					type: 'colorpicker',
+					id: 'color1',
+					label: 'Stage 1 - Text Colour',
+					default: 0xffffff,
+				},
+				{
+					type: 'textinput',
+					id: 'message2',
+					label: 'Stage 2 - Incoming UDP Message',
+					default: 'UPDLED1_OFF',
+				},
+				{
+					type: 'textinput',
+					id: 'text2',
+					label: 'Stage 2 - Button Text',
+					default: 'OFF',
+				},
+				{
+					type: 'colorpicker',
+					id: 'bgcolor2',
+					label: 'Stage 2 - Background Colour',
+					default: 0xaa0000,
+				},
+				{
+					type: 'colorpicker',
+					id: 'color2',
+					label: 'Stage 2 - Text Colour',
+					default: 0xffffff,
 				},
 			],
+
 			callback: (feedback) => {
-				console.log('Hello world!', feedback.options.num)
-				if (feedback.options.num > 5) {
-					return true
-				} else {
-					return false
-				}
+				return self.getUdpFeedbackStyle(feedback.id, feedback.options)
+			},
+
+			unsubscribe: (feedback) => {
+				self.removeUdpFeedback(feedback.id)
 			},
 		},
 	})
